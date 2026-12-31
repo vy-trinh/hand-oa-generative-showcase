@@ -46,7 +46,8 @@ hand-oa-generative-showcase/
 ├── README.md                          # Project overview, highlights & aggregate results
 ├── PRIVACY_AND_DATA_POLICY.md         # Explicit data-handling & DUA compliance statement
 ├── docs/
-│   └── ARCHITECTURE.md                # End-to-end pipeline diagram & design decisions
+│   ├── ARCHITECTURE.md                # End-to-end pipeline diagram & design decisions
+│   └── TECHNICAL_REPORT.md            # Clean, image-free research write-up & tables
 ├── cyclegan/                          # Primary CycleGAN + Multi-Task DenseNet121 track
 │   ├── configs/                       # Frozen YAML experiment & split configurations
 │   ├── src/hand_oa/                   # Shared utilities: data loading, Filter 1, splits, metrics
