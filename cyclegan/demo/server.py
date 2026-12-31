@@ -234,7 +234,7 @@ class InferenceEngine:
         else:
             self.status_models["cyclegan"] = {"loaded": False, "error": "Checkpoint missing"}
 
-        # 2. Diffusion g128_a05 (Lucas's frozen 50k-step EMA U-Net)
+        # 2. Diffusion g128_a05 (frozen 50k-step EMA U-Net)
         self.diff_editor = None
         self.diff_cfg = None
         self._diff_preprocess = None

@@ -58,7 +58,7 @@ lightning_logs/
 events.out.tfevents*
 *.log
 
-# BU SCC / Sun Grid Engine job logs
+# HPC / Sun Grid Engine job logs
 *.o[0-9]*
 *.e[0-9]*
 *.po[0-9]*
