@@ -127,6 +127,6 @@ def make_fixture(root: str | Path, participants: int = 160, seed: int = 0) -> di
     sheet_path = root / "hand.xlsx"
     with pd.ExcelWriter(sheet_path, engine="openpyxl") as writer:
         sheet.to_excel(writer, sheet_name="hand", index=False)
-        cohort.to_excel(writer, sheet_name="Demographic data for whole OAI", index=False)
+        cohort.to_excel(writer, sheet_name="demographics", index=False)
     return {"sheet": str(sheet_path), "image_dir": str(image_dir), "participants": participants,
             "ids": ids, "planted": planted}

@@ -88,3 +88,7 @@ pytest -q
 ## Tech Stack
 
 `Python 3.11+` · `PyTorch (DDP)` · `TorchVision` · `DenseNet121` · `CycleGAN` · `Conditional Diffusion (SDEdit)` · `Grad-CAM` · `scikit-learn` · `NumPy / SciPy / Pandas` · `PyYAML` · `pytest` · `HPC / Multi-GPU Linux`
+
+## License
+
+Released under the [MIT License](LICENSE). Note that this license covers the **code and aggregate documentation only**; no restricted clinical datasets or trained model weights are distributed.

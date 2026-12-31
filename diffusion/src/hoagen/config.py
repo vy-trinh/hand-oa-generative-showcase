@@ -26,7 +26,7 @@ DEFAULTS: dict[str, Any] = {
     "data": {
         "sheet": "",                 # hand.xlsx
         "sheet_name": "hand",
-        "demographics_sheet": "Demographic data for whole OAI",
+        "demographics_sheet": "demographics",
         "image_dir": "",             # folder of <participant>_<joint>.png crops
         # Joints the models are trained and evaluated on. The audit always covers the whole archive.
         "joints": ["dip2"],
