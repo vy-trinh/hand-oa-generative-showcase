@@ -1,0 +1,43 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.venv/
+venv/
+*.egg-info/
+dist/
+build/
+
+# Restricted clinical data, manifests, and trained checkpoints (NEVER commit)
+/data/
+/cyclegan/data/
+/outputs/
+/cyclegan/outputs/
+*.xlsx
+*.dcm
+*.nii
+*.nii.gz
+*.pt
+*.pth
+*.ckpt
+*.safetensors
+*.pkl
+*.npz
+*.npy
+*.png
+*.jpg
+*.jpeg
+*.pdf
+*.pptx
+
+# Cluster logs & local secrets
+*.o[0-9]*
+*.e[0-9]*
+.env
+.env.*
+.DS_Store
+Thumbs.db

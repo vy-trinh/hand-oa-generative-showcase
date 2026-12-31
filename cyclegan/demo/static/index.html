@@ -1,0 +1,1191 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Hand OA Progression Synthesis Demo</title>
+<style>
+  :root {
+    --bg: #070c16;
+    --panel: #0e1626;
+    --panel-2: #141f35;
+    --border: #22324f;
+    --border-hi: #35507d;
+    --text: #e6eefc;
+    --muted: #8fa5c7;
+    --cyan: #38bdf8;
+    --blue: #3b82f6;
+    --emerald: #10b981;
+    --amber: #f59e0b;
+    --rose: #f43f5e;
+    --violet: #a78bfa;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; background: var(--bg); color: var(--text); font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif; font-size: 14px; line-height: 1.5; }
+  button { cursor: pointer; font-family: inherit; }
+  code { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 0.88em; background: #1a2742; padding: 1px 5px; border-radius: 4px; color: #bae6fd; }
+
+  /* Header */
+  header.topbar {
+    position: sticky; top: 0; z-index: 40;
+    background: rgba(7, 12, 22, 0.92); backdrop-filter: blur(10px);
+    border-bottom: 1px solid var(--border);
+    padding: 12px 24px;
+    display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap;
+  }
+  .brand { display: flex; align-items: center; gap: 12px; }
+  .brand-badge {
+    width: 38px; height: 38px; border-radius: 10px;
+    background: linear-gradient(135deg, #0284c7 0%, #10b981 100%);
+    display: grid; place-items: center; font-weight: 800; font-size: 15px; color: #fff;
+    box-shadow: 0 0 20px rgba(56, 189, 248, 0.28);
+  }
+  .brand h1 { margin: 0; font-size: 16.5px; font-weight: 700; letter-spacing: -0.01em; }
+  .brand .sub { font-size: 12px; color: var(--muted); }
+  .hw-pills { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .pill {
+    display: inline-flex; align-items: center; gap: 6px;
+    background: var(--panel); border: 1px solid var(--border);
+    padding: 5px 10px; border-radius: 999px; font-size: 12px; color: var(--muted);
+  }
+  .pill strong { color: var(--text); font-weight: 600; }
+  .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--emerald); box-shadow: 0 0 8px var(--emerald); }
+  .dot.off { background: var(--rose); box-shadow: 0 0 8px var(--rose); }
+  .dot.warn { background: var(--amber); box-shadow: 0 0 8px var(--amber); }
+
+  /* Disclaimer */
+  .disclaimer {
+    background: linear-gradient(90deg, rgba(245, 158, 11, 0.12), rgba(56, 189, 248, 0.08));
+    border-bottom: 1px solid rgba(245, 158, 11, 0.28);
+    padding: 6px 24px; font-size: 12px; color: #fde68a; text-align: center;
+  }
+
+  /* Nav tabs */
+  nav.tabs {
+    display: flex; gap: 8px; padding: 14px 24px 0; max-width: 1540px; margin: 0 auto;
+    border-bottom: 1px solid var(--border);
+  }
+  .tab-btn {
+    background: transparent; color: var(--muted); border: 1px solid transparent; border-bottom: none;
+    padding: 10px 18px; border-radius: 10px 10px 0 0; font-size: 13.5px; font-weight: 600;
+    transition: all 0.15s ease;
+  }
+  .tab-btn:hover { color: var(--text); background: rgba(56, 189, 248, 0.06); }
+  .tab-btn.active {
+    color: #fff; background: var(--panel); border-color: var(--border);
+    box-shadow: inset 0 2px 0 var(--cyan);
+  }
+
+  main.wrap { max-width: 1540px; margin: 0 auto; padding: 20px 24px 48px; }
+  .tab-pane { display: none; }
+  .tab-pane.active { display: block; }
+
+  /* Grid & Cards */
+  .studio-grid { display: grid; grid-template-columns: 320px minmax(0, 1fr); gap: 20px; align-items: start; }
+  @media (max-width: 1080px) { .studio-grid { grid-template-columns: 1fr; } }
+
+  .card {
+    background: var(--panel); border: 1px solid var(--border); border-radius: 14px;
+    padding: 16px; box-shadow: 0 4px 20px rgba(0, 0, 0, 0.25);
+  }
+  .card-title {
+    font-size: 13px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em;
+    color: var(--cyan); margin: 0 0 12px; display: flex; align-items: center; justify-content: space-between; gap: 8px;
+  }
+  .badge {
+    font-size: 11px; font-weight: 700; padding: 2px 8px; border-radius: 999px;
+    text-transform: none; letter-spacing: 0;
+  }
+  .badge-ok { background: rgba(16, 185, 129, 0.16); color: #34d399; border: 1px solid rgba(16, 185, 129, 0.4); }
+  .badge-bad { background: rgba(244, 63, 94, 0.16); color: #fb7185; border: 1px solid rgba(244, 63, 94, 0.4); }
+  .badge-info { background: rgba(56, 189, 248, 0.14); color: #7dd3fc; border: 1px solid rgba(56, 189, 248, 0.35); }
+  .badge-amber { background: rgba(245, 158, 11, 0.14); color: #fcd34d; border: 1px solid rgba(245, 158, 11, 0.38); }
+
+  /* Presets */
+  .grade-filter { display: flex; gap: 4px; margin-bottom: 10px; }
+  .gf-btn {
+    flex: 1; background: var(--panel-2); border: 1px solid var(--border); color: var(--muted);
+    padding: 5px 0; border-radius: 7px; font-size: 11.5px; font-weight: 600;
+  }
+  .gf-btn.active { background: var(--blue); border-color: var(--cyan); color: #fff; }
+  .preset-grid {
+    display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px;
+    max-height: 220px; overflow-y: auto; padding-right: 2px;
+  }
+  .preset-item {
+    position: relative; border: 2px solid var(--border); border-radius: 8px; overflow: hidden;
+    background: #000; cursor: pointer; transition: transform 0.1s, border-color 0.15s;
+  }
+  .preset-item:hover { border-color: var(--border-hi); transform: translateY(-1px); }
+  .preset-item.selected { border-color: var(--cyan); box-shadow: 0 0 0 2px rgba(56, 189, 248, 0.3); }
+  .preset-item img { width: 100%; aspect-ratio: 1; object-fit: cover; display: block; }
+  .preset-cap {
+    position: absolute; bottom: 0; left: 0; right: 0;
+    background: rgba(0, 0, 0, 0.72); color: #e2e8f0; font-size: 9.5px; font-weight: 700;
+    padding: 1px 3px; text-align: center;
+  }
+
+  /* Dropzone */
+  .dropzone {
+    margin-top: 10px; border: 1.5px dashed var(--border-hi); border-radius: 10px;
+    padding: 10px; text-align: center; font-size: 12px; color: var(--muted);
+    background: rgba(20, 31, 53, 0.55); cursor: pointer; transition: border-color 0.15s;
+  }
+  .dropzone:hover, .dropzone.drag { border-color: var(--cyan); color: var(--text); }
+  .dropzone input { display: none; }
+
+  /* Controls */
+  .ctrl-group { margin-top: 14px; padding-top: 12px; border-top: 1px solid var(--border); }
+  .ctrl-label { display: flex; justify-content: space-between; font-size: 12px; color: var(--muted); margin: 8px 0 3px; }
+  .ctrl-label strong { color: var(--text); font-variant-numeric: tabular-nums; }
+  input[type="range"] { width: 100%; accent-color: var(--cyan); }
+  select, input[type="number"] {
+    width: 100%; background: var(--panel-2); color: var(--text); border: 1px solid var(--border);
+    border-radius: 7px; padding: 6px 9px; font-size: 12.5px;
+  }
+  .seg-row { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin-top: 4px; }
+  .seg-btn {
+    background: var(--panel-2); color: var(--muted); border: 1px solid var(--border);
+    padding: 7px 0; border-radius: 8px; font-weight: 700; font-size: 12.5px;
+  }
+  .seg-btn.active { background: linear-gradient(135deg, #c2410c, #ea580c); border-color: #fb923c; color: #fff; }
+
+  .btn-primary {
+    width: 100%; margin-top: 14px; padding: 11px 16px; border: none; border-radius: 10px;
+    background: linear-gradient(135deg, #0284c7 0%, #10b981 100%);
+    color: #fff; font-size: 13.5px; font-weight: 700; letter-spacing: 0.01em;
+    box-shadow: 0 4px 16px rgba(16, 185, 129, 0.25); transition: opacity 0.15s, transform 0.1s;
+  }
+  .btn-primary:hover { opacity: 0.94; transform: translateY(-1px); }
+  .btn-primary:disabled { opacity: 0.5; cursor: wait; transform: none; }
+  .btn-secondary {
+    width: 100%; margin-top: 8px; padding: 8px 12px;
+    background: var(--panel-2); color: var(--text); border: 1px solid var(--border-hi);
+    border-radius: 9px; font-size: 12.5px; font-weight: 600;
+  }
+  .btn-secondary:hover { background: #1c2c4a; border-color: var(--cyan); }
+  .btn-xs {
+    background: var(--panel-2); color: var(--muted); border: 1px solid var(--border);
+    padding: 3px 8px; border-radius: 6px; font-size: 11px; font-weight: 600;
+  }
+  .btn-xs:hover, .btn-xs.active { color: #fff; border-color: var(--cyan); background: #1a2d4f; }
+
+  /* Output viewer columns */
+  .viewer-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
+  @media (max-width: 900px) { .viewer-3 { grid-template-columns: 1fr; } }
+
+  .rad-card {
+    background: var(--panel); border: 1px solid var(--border); border-radius: 14px;
+    overflow: hidden; display: flex; flex-direction: column;
+  }
+  .rad-card.accent-cg { border-top: 3px solid var(--emerald); }
+  .rad-card.accent-diff { border-top: 3px solid var(--amber); }
+  .rad-card.accent-in { border-top: 3px solid var(--cyan); }
+  .rad-head {
+    padding: 11px 14px; background: var(--panel-2); border-bottom: 1px solid var(--border);
+    display: flex; justify-content: space-between; align-items: center; gap: 8px;
+  }
+  .rad-head h3 { margin: 0; font-size: 13.5px; font-weight: 700; }
+  .rad-head .meta { font-size: 11px; color: var(--muted); }
+  .rad-img-box {
+    position: relative; background: #000; aspect-ratio: 1; display: grid; place-items: center;
+    overflow: hidden;
+  }
+  .rad-img-box img { width: 100%; height: 100%; object-fit: contain; image-rendering: auto; display: block; }
+  .rad-modes {
+    display: flex; gap: 5px; padding: 8px 12px; background: #0a111f; border-bottom: 1px solid var(--border);
+    flex-wrap: wrap; align-items: center; justify-content: space-between;
+  }
+  .rad-body { padding: 12px 14px; font-size: 12px; flex: 1; display: flex; flex-direction: column; gap: 10px; }
+
+  /* Before/After Swipe Comparator */
+  .swipe-wrap {
+    position: relative; width: 100%; height: 100%; overflow: hidden; user-select: none; cursor: ew-resize;
+  }
+  .swipe-wrap img.swipe-base, .swipe-wrap img.swipe-top {
+    position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; pointer-events: none;
+  }
+  .swipe-line {
+    position: absolute; top: 0; bottom: 0; width: 2px; background: var(--cyan);
+    box-shadow: 0 0 10px rgba(56, 189, 248, 0.9); pointer-events: none;
+  }
+  .swipe-knob {
+    position: absolute; top: 50%; transform: translate(-50%, -50%);
+    width: 28px; height: 28px; border-radius: 50%; background: var(--cyan); color: #04101f;
+    font-weight: 900; font-size: 11px; display: grid; place-items: center;
+    box-shadow: 0 2px 10px rgba(0, 0, 0, 0.6); pointer-events: none;
+  }
+  .swipe-lbl {
+    position: absolute; top: 8px; padding: 2px 7px; border-radius: 5px;
+    background: rgba(0, 0, 0, 0.72); color: #fff; font-size: 10px; font-weight: 700; pointer-events: none;
+  }
+  .swipe-lbl.l { left: 8px; }
+  .swipe-lbl.r { right: 8px; }
+
+  /* Mini probability bars */
+  .prob-row { display: grid; grid-template-columns: 36px 1fr 44px; gap: 6px; align-items: center; font-size: 11.5px; margin: 3px 0; }
+  .prob-track { height: 9px; background: #1a2742; border-radius: 99px; overflow: hidden; }
+  .prob-fill { height: 100%; border-radius: 99px; transition: width 0.3s ease; }
+  .prob-val { text-align: right; font-variant-numeric: tabular-nums; color: var(--muted); }
+
+  /* Filter 2 gates */
+  .gate-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 5px; }
+  .gate-pill {
+    display: flex; justify-content: space-between; align-items: center;
+    padding: 4px 7px; border-radius: 7px; font-size: 10.8px;
+    background: #101b30; border: 1px solid var(--border);
+  }
+  .gate-pill.ok { border-color: rgba(16, 185, 129, 0.4); }
+  .gate-pill.fail { border-color: rgba(244, 63, 94, 0.55); background: rgba(244, 63, 94, 0.08); }
+  .gate-pill span.v { font-weight: 700; font-variant-numeric: tabular-nums; }
+  .gate-pill.ok span.v { color: #34d399; }
+  .gate-pill.fail span.v { color: #fb7185; }
+
+  /* Trajectory strip */
+  .traj-grid { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 12px; margin-top: 12px; }
+  @media (max-width: 900px) { .traj-grid { grid-template-columns: repeat(2, 1fr); } }
+  .traj-item { background: var(--panel-2); border: 1px solid var(--border); border-radius: 10px; overflow: hidden; text-align: center; }
+  .traj-item img { width: 100%; aspect-ratio: 1; object-fit: contain; background: #000; display: block; }
+  .traj-item .tc { padding: 7px 6px; font-size: 11px; }
+
+  /* Benchmark table */
+  table.bench { width: 100%; border-collapse: collapse; font-size: 13px; margin-top: 8px; }
+  table.bench th, table.bench td { padding: 9px 12px; border-bottom: 1px solid var(--border); text-align: right; font-variant-numeric: tabular-nums; }
+  table.bench th:first-child, table.bench td:first-child,
+  table.bench th:nth-child(2), table.bench td:nth-child(2),
+  table.bench th:nth-child(3), table.bench td:nth-child(3) { text-align: left; }
+  table.bench th { background: var(--panel-2); color: var(--cyan); font-size: 11.8px; text-transform: uppercase; letter-spacing: 0.04em; }
+  table.bench tr.hi td { background: rgba(16, 185, 129, 0.11); font-weight: 600; }
+  table.bench td.best { color: #34d399; font-weight: 800; }
+
+  .kpi-row { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 12px; margin-bottom: 18px; }
+  @media (max-width: 900px) { .kpi-row { grid-template-columns: repeat(2, 1fr); } }
+  .kpi {
+    background: var(--panel); border: 1px solid var(--border); border-radius: 12px; padding: 14px 16px;
+  }
+  .kpi .kl { font-size: 11px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.05em; }
+  .kpi .kv { font-size: 24px; font-weight: 800; margin-top: 4px; color: #fff; font-variant-numeric: tabular-nums; }
+  .kpi .ks { font-size: 11.5px; color: #34d399; margin-top: 2px; }
+
+  .cm-table { width: 100%; border-collapse: collapse; font-size: 11.5px; text-align: center; }
+  .cm-table th, .cm-table td { border: 1px solid var(--border); padding: 7px 4px; }
+  .cm-table th { background: var(--panel-2); color: var(--muted); }
+
+  .toast {
+    position: fixed; bottom: 20px; right: 20px; z-index: 99;
+    background: #1e293b; border: 1px solid var(--cyan); color: #fff;
+    padding: 10px 16px; border-radius: 10px; font-size: 13px; display: none;
+    box-shadow: 0 8px 30px rgba(0, 0, 0, 0.5);
+  }
+  .toast.err { border-color: var(--rose); background: #3b0f1b; }
+
+  .spinner {
+    display: inline-block; width: 14px; height: 14px; border: 2px solid rgba(255,255,255,0.3);
+    border-top-color: #fff; border-radius: 50%; animation: spin 0.7s linear infinite; vertical-align: middle; margin-right: 6px;
+  }
+  @keyframes spin { to { transform: rotate(360deg); } }
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="brand">
+    <div class="brand-badge">OA</div>
+    <div>
+      <h1>Hand OA Progression Synthesis Workstation</h1>
+      <div class="sub">CycleGAN (224px) &times; Diffusion SDEdit (128px) &times; Multi-Task DenseNet121</div>
+    </div>
+  </div>
+  <div class="hw-pills" id="hwPills">
+    <div class="pill"><span class="dot warn"></span> Connecting to GPU server...</div>
+  </div>
+</header>
+
+<div class="disclaimer">
+  Research Simulation Demo (De-identified DIP2&ndash;DIP5 Cohort, Anonymized Test Samples) &mdash; Generated radiographs illustrate cross-sectional severity conditions, not individual clinical prognosis or diagnosis.
+</div>
+
+<nav class="tabs">
+  <button class="tab-btn active" data-tab="studio">1. Side-by-Side Synthesis Studio</button>
+  <button class="tab-btn" data-tab="grade">2. Live KL Grading &amp; Grad-CAM</button>
+  <button class="tab-btn" data-tab="bench">3. Benchmark Results (Table IV)</button>
+</nav>
+
+<main class="wrap">
+
+  <!-- ===================== TAB 1: SYNTHESIS STUDIO ===================== -->
+  <section id="tab-studio" class="tab-pane active">
+    <div class="studio-grid">
+      <!-- Left sidebar controls -->
+      <aside class="card">
+        <div class="card-title">
+          <span>Input DIP X-Ray</span>
+          <span class="badge badge-info" id="selBadge">Test #01</span>
+        </div>
+
+        <div class="grade-filter" id="studioGradeFilter">
+          <button class="gf-btn active" data-g="all">All</button>
+          <button class="gf-btn" data-g="0">KL0</button>
+          <button class="gf-btn" data-g="1">KL1</button>
+          <button class="gf-btn" data-g="2">KL2</button>
+          <button class="gf-btn" data-g="3">KL3</button>
+          <button class="gf-btn" data-g="4">KL4</button>
+        </div>
+        <div class="preset-grid" id="studioPresets"></div>
+
+        <label class="dropzone" id="studioDrop">
+          <input type="file" id="studioFile" accept="image/png,image/jpeg,image/webp" />
+          <strong>Upload Custom DIP Crop</strong><br />
+          <span>Drag &amp; drop or click (.png / .jpg)</span>
+        </label>
+
+        <div class="ctrl-group">
+          <div class="card-title" style="margin-bottom:6px;">
+            <span>Diffusion Target KL</span>
+            <button class="btn-xs" id="btnResetParams" title="Restore paper settings">Paper Defaults</button>
+          </div>
+          <div class="seg-row" id="targetSeg">
+            <button class="seg-btn" data-kl="1">KL 1</button>
+            <button class="seg-btn" data-kl="2">KL 2</button>
+            <button class="seg-btn active" data-kl="3">KL 3</button>
+            <button class="seg-btn" data-kl="4">KL 4</button>
+          </div>
+
+          <div class="ctrl-label"><span>SDEdit Strength</span><strong id="valStrength">0.30</strong></div>
+          <input type="range" id="inStrength" min="0.10" max="0.80" step="0.05" value="0.30" />
+
+          <div class="ctrl-label"><span>CFG Guidance Scale</span><strong id="valGuidance">3.0</strong></div>
+          <input type="range" id="inGuidance" min="0.5" max="7.0" step="0.5" value="3.0" />
+
+          <div class="ctrl-label"><span>DDIM Steps</span><strong id="valSteps">40</strong></div>
+          <input type="range" id="inSteps" min="10" max="80" step="5" value="40" />
+
+          <div class="ctrl-label"><span>|Diff| Heatmap Gain</span><strong id="valGain">4.0&times;</strong></div>
+          <input type="range" id="inGain" min="1" max="10" step="0.5" value="4" />
+
+          <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-top:8px;">
+            <div>
+              <div class="ctrl-label" style="margin-top:0;"><span>Edit Mask</span></div>
+              <select id="inMask">
+                <option value="band_foreground" selected>band_foreground</option>
+                <option value="band">band</option>
+                <option value="none">none (full)</option>
+              </select>
+            </div>
+            <div>
+              <div class="ctrl-label" style="margin-top:0;"><span>Seed</span></div>
+              <input type="number" id="inSeed" value="42" min="0" max="999999" />
+            </div>
+          </div>
+        </div>
+
+        <button class="btn-primary" id="btnRunSynth">Run Live Synthesis &amp; Grading</button>
+        <button class="btn-secondary" id="btnRunTraj">Generate KL 1 &rarr; 4 Diffusion Strip</button>
+      </aside>
+
+      <!-- Right live viewer -->
+      <div style="display:flex; flex-direction:column; gap:16px;">
+        <div class="viewer-3">
+          <!-- Card 1: Input -->
+          <div class="rad-card accent-in">
+            <div class="rad-head">
+              <div>
+                <h3>Real Input X-Ray</h3>
+                <div class="meta" id="inMeta">Select or upload a DIP crop</div>
+              </div>
+              <span class="badge badge-info" id="inKlBadge">KL &ndash;</span>
+            </div>
+            <div class="rad-modes">
+              <span style="font-size:11px; color:var(--muted);" id="inSizeTxt">224&times;224 grayscale</span>
+              <span style="font-size:11px; color:var(--cyan);" id="inLatency"></span>
+            </div>
+            <div class="rad-img-box"><img id="imgInput" alt="Input X-ray" /></div>
+            <div class="rad-body">
+              <div style="display:flex; justify-content:space-between; align-items:center;">
+                <span style="font-weight:700; color:var(--text);">Exp. 5 Ensemble Grade</span>
+                <span id="inPredBadge" class="badge badge-info">&ndash;</span>
+              </div>
+              <div id="inProbs"></div>
+              <div style="font-size:11px; color:var(--muted); margin-top:auto;">
+                Locked test crop (never used in CycleGAN training or synthetic augmentation).
+              </div>
+            </div>
+          </div>
+
+          <!-- Card 2: CycleGAN -->
+          <div class="rad-card accent-cg">
+            <div class="rad-head">
+              <div>
+                <h3>CycleGAN (Epoch 75)</h3>
+                <div class="meta">Native 224&times;224 &middot; KL 0 &rarr; KL 3</div>
+              </div>
+              <span class="badge badge-ok" id="cgLatBadge">&ndash; ms</span>
+            </div>
+            <div class="rad-modes">
+              <div style="display:flex; gap:4px;">
+                <button class="btn-xs active" data-cgmode="syn">Synthetic</button>
+                <button class="btn-xs" data-cgmode="swipe">Swipe</button>
+                <button class="btn-xs" data-cgmode="diff">|Diff|</button>
+                <button class="btn-xs" data-cgmode="rec">Cycle Rec</button>
+              </div>
+              <button class="btn-xs" id="btnDlCg">PNG &darr;</button>
+            </div>
+            <div class="rad-img-box" id="cgImgBox"><img id="imgCg" alt="CycleGAN output" /></div>
+            <div class="rad-body">
+              <div style="display:flex; justify-content:space-between; align-items:center;">
+                <span style="font-weight:700;">Post-Edit Exp. 5 Grade</span>
+                <span id="cgPredBadge" class="badge badge-info">&ndash;</span>
+              </div>
+              <div id="cgProbs"></div>
+              <div style="display:flex; justify-content:space-between; align-items:center; margin-top:4px;">
+                <span style="font-weight:700;">Pure Physical Filter 2</span>
+                <span id="cgF2Badge" class="badge badge-info">&ndash;</span>
+              </div>
+              <div class="gate-grid" id="cgGates"></div>
+            </div>
+          </div>
+
+          <!-- Card 3: Diffusion -->
+          <div class="rad-card accent-diff">
+            <div class="rad-head">
+              <div>
+                <h3 id="diffTitle">Diffusion (g128_a05)</h3>
+                <div class="meta" id="diffSub">128&times;128 SDEdit &middot; Target KL 3</div>
+              </div>
+              <span class="badge badge-amber" id="diffLatBadge">&ndash; ms</span>
+            </div>
+            <div class="rad-modes">
+              <div style="display:flex; gap:4px;">
+                <button class="btn-xs active" data-diffmode="syn">Synthetic</button>
+                <button class="btn-xs" data-diffmode="swipe">Swipe</button>
+                <button class="btn-xs" data-diffmode="diff">|Diff|</button>
+              </div>
+              <button class="btn-xs" id="btnDlDiff">PNG &darr;</button>
+            </div>
+            <div class="rad-img-box" id="diffImgBox"><img id="imgDiff" alt="Diffusion output" /></div>
+            <div class="rad-body">
+              <div style="display:flex; justify-content:space-between; align-items:center;">
+                <span style="font-weight:700;">Post-Edit Exp. 5 Grade</span>
+                <span id="diffPredBadge" class="badge badge-info">&ndash;</span>
+              </div>
+              <div id="diffProbs"></div>
+              <div style="display:flex; justify-content:space-between; align-items:center; margin-top:4px;">
+                <span style="font-weight:700;">Physical Edit Metrics (128px)</span>
+                <span id="diffF2Badge" class="badge badge-info">&ndash;</span>
+              </div>
+              <div class="gate-grid" id="diffGates"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Diffusion Multi-Grade Trajectory Card -->
+        <div class="card" id="trajCard" style="display:none;">
+          <div class="card-title">
+            <span>Diffusion Multi-Grade Progression Strip (Source &rarr; KL 1 / 2 / 3 / 4)</span>
+            <div style="display:flex; gap:8px; align-items:center;">
+              <button class="btn-xs active" id="btnTrajImg">X-Ray</button>
+              <button class="btn-xs" id="btnTrajDiff">|Diff| Heatmap</button>
+              <span class="badge badge-amber" id="trajLat">&ndash; ms</span>
+            </div>
+          </div>
+          <div class="traj-grid" id="trajGrid"></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================== TAB 2: KL GRADING & GRAD-CAM ===================== -->
+  <section id="tab-grade" class="tab-pane">
+    <div class="studio-grid">
+      <aside class="card">
+        <div class="card-title">
+          <span>Select Test X-Ray</span>
+          <span class="badge badge-info" id="gSelBadge">Test #13</span>
+        </div>
+        <div class="grade-filter" id="gGradeFilter">
+          <button class="gf-btn active" data-g="all">All</button>
+          <button class="gf-btn" data-g="0">KL0</button>
+          <button class="gf-btn" data-g="1">KL1</button>
+          <button class="gf-btn" data-g="2">KL2</button>
+          <button class="gf-btn" data-g="3">KL3</button>
+          <button class="gf-btn" data-g="4">KL4</button>
+        </div>
+        <div class="preset-grid" id="gPresets"></div>
+
+        <label class="dropzone" id="gDrop">
+          <input type="file" id="gFile" accept="image/png,image/jpeg,image/webp" />
+          <strong>Upload Custom DIP Crop</strong><br />
+          <span>Drag &amp; drop or click (.png / .jpg)</span>
+        </label>
+
+        <div class="ctrl-group">
+          <div class="ctrl-label"><span>Grad-CAM Target Class</span></div>
+          <select id="inCamClass">
+            <option value="auto" selected>Auto (Predicted KL)</option>
+            <option value="0">KL 0 (None)</option>
+            <option value="1">KL 1 (Doubtful)</option>
+            <option value="2">KL 2 (Minimal)</option>
+            <option value="3">KL 3 (Moderate / OA)</option>
+            <option value="4">KL 4 (Severe / OA)</option>
+          </select>
+        </div>
+        <button class="btn-primary" id="btnRunGrade">Run Grading &amp; Grad-CAM</button>
+      </aside>
+
+      <div style="display:flex; flex-direction:column; gap:16px;">
+        <div class="viewer-3">
+          <div class="rad-card accent-in">
+            <div class="rad-head"><div><h3>Input Radiograph</h3><div class="meta" id="gMeta">&ndash;</div></div><span class="badge badge-info" id="gTrueBadge">True KL &ndash;</span></div>
+            <div class="rad-img-box"><img id="gImgIn" alt="Input" /></div>
+          </div>
+          <div class="rad-card accent-cg">
+            <div class="rad-head"><div><h3>DenseNet121 Grad-CAM Overlay</h3><div class="meta" id="gCamMeta">Weighted across seeds 43, 44, 46</div></div><span class="badge badge-ok" id="gLatBadge">&ndash; ms</span></div>
+            <div class="rad-img-box"><img id="gImgOverlay" alt="Grad-CAM overlay" /></div>
+          </div>
+          <div class="rad-card accent-diff">
+            <div class="rad-head"><div><h3>Raw Saliency Map (Turbo)</h3><div class="meta">Final block <code>features.norm5</code></div></div><span class="badge badge-amber" id="gCamClsBadge">KL &ndash;</span></div>
+            <div class="rad-img-box"><img id="gImgHeat" alt="Grad-CAM heatmap" /></div>
+          </div>
+        </div>
+
+        <div style="display:grid; grid-template-columns:repeat(2, minmax(0, 1fr)); gap:16px;">
+          <div class="card">
+            <div class="card-title">
+              <span>Exp. 5 Ensemble (CycleGAN-Augmented, 3-of-7)</span>
+              <span class="badge badge-ok" id="gE5Pred">&ndash;</span>
+            </div>
+            <div id="gE5Probs"></div>
+            <div style="margin-top:12px; padding-top:10px; border-top:1px solid var(--border); font-size:12px;" id="gE5Seeds"></div>
+          </div>
+          <div class="card">
+            <div class="card-title">
+              <span>Exp. 1 Baseline (Real-Only MT, No OS, 7-Seed Avg)</span>
+              <span class="badge badge-info" id="gE1Pred">&ndash;</span>
+            </div>
+            <div id="gE1Probs"></div>
+            <div style="margin-top:12px; padding-top:10px; border-top:1px solid var(--border); font-size:12px; color:var(--muted);" id="gE1Votes"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================== TAB 3: BENCHMARK OVERVIEW ===================== -->
+  <section id="tab-bench" class="tab-pane">
+    <div class="kpi-row">
+      <div class="kpi"><div class="kl">Clean DIP Cohort</div><div class="kv">12,877</div><div class="ks">3,502 unique patients (Filter 1 v2)</div></div>
+      <div class="kpi"><div class="kl">Locked Test Set</div><div class="kv">1,897</div><div class="ks">30 KL 3 &amp; 26 KL 4 (0 leakage)</div></div>
+      <div class="kpi"><div class="kl">Best Macro-F1 (Exp. 5)</div><div class="kv">0.648</div><div class="ks">vs. 0.631 Exp. 1 &amp; 0.600 pilot</div></div>
+      <div class="kpi"><div class="kl">Best KL 3 / KL 4 F1</div><div class="kv">0.613 / 0.702</div><div class="ks">OA Sensitivity = 92.9%</div></div>
+      <div class="kpi"><div class="kl">CycleGAN Ep 75 KID</div><div class="kv">0.01891</div><div class="ks">Filter 2: 2,500 &rarr; 200 (0% AI)</div></div>
+    </div>
+
+    <div class="card" style="margin-bottom:16px; overflow-x:auto;">
+      <div class="card-title">
+        <span>Table IV &mdash; Downstream Five-Class KL Classification Benchmark (Locked Test Set, n = 1,897)</span>
+        <span class="badge badge-ok">Green = Best per Column</span>
+      </div>
+      <table class="bench" id="benchTable"></table>
+      <p style="font-size:11.8px; color:var(--muted); margin:10px 0 0;">
+        <strong>Key Statistical Tests:</strong>
+        Exp. 5 vs. earlier single-task pilot (paired bootstrap): Macro-F1 <code>p = 0.025</code>, KL 3 F1 <code>p = 0.002</code>, KL 4 F1 <code>p = 0.067</code>, Acc <code>p = 0.93</code>. &middot;
+        Exp. 4 vs. Exp. 1 (paired 7-seed <em>t</em>-test): KL 1 <code>&minus;0.064 (p = 0.0014)</code>, KL 4 <code>+0.034 (p = 0.071)</code>, Macro-F1 <code>&minus;0.005 (p = 0.415)</code>. &middot;
+        Exp. 3 vs. Exp. 2 (6-seed mean &Delta; = <code>&minus;0.0144</code>): participant-bootstrap 95% CI <code>[&minus;0.0401, 0.0090]</code>.
+      </p>
+    </div>
+
+    <div style="display:grid; grid-template-columns:1.1fr 0.9fr; gap:16px;">
+      <div class="card">
+        <div class="card-title"><span>Pure Physical Filter 2 Screening Funnel (2,500 Candidates)</span><span class="badge badge-ok">0% Oracle / AI</span></div>
+        <div id="f2Bars"></div>
+        <div style="font-size:11.8px; color:var(--muted); margin-top:10px;" id="f2Meta"></div>
+      </div>
+      <div class="card">
+        <div class="card-title"><span>Exp. 5 Ensemble Confusion Matrix (n = 1,897)</span><span class="badge badge-info">Row-Normalized %</span></div>
+        <div id="cmContainer"></div>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<div class="toast" id="toast"></div>
+
+<script>
+const GRADE_COLORS = ['#1d4ed8', '#3b82f6', '#38bdf8', '#f59e0b', '#f43f5e'];
+const TOKEN = new URLSearchParams(location.search).get('token') || '';
+
+const state = {
+  presets: [],
+  studioPreset: 'test_01',
+  studioUploadB64: null,
+  gradePreset: 'test_13',
+  gradeUploadB64: null,
+  targetKl: 3,
+  lastSynth: null,
+  cgMode: 'syn',
+  diffMode: 'syn',
+  lastTraj: null,
+  trajMode: 'img',
+};
+
+function apiHeaders() {
+  const h = {'Content-Type': 'application/json'};
+  if (TOKEN) h['X-Demo-Token'] = TOKEN;
+  return h;
+}
+function apiUrl(path) {
+  return TOKEN ? `${path}?token=${encodeURIComponent(TOKEN)}` : path;
+}
+function toast(msg, isErr = false) {
+  const el = document.getElementById('toast');
+  el.textContent = msg;
+  el.className = 'toast' + (isErr ? ' err' : '');
+  el.style.display = 'block';
+  clearTimeout(el._t);
+  el._t = setTimeout(() => { el.style.display = 'none'; }, 3500);
+}
+function downloadDataUrl(url, fname) {
+  if (!url) return;
+  const a = document.createElement('a');
+  a.href = url; a.download = fname; a.click();
+}
+
+function renderProbs(containerId, probs, predKl) {
+  const el = document.getElementById(containerId);
+  if (!probs) { el.innerHTML = '<span style="color:var(--muted)">Unavailable</span>'; return; }
+  el.innerHTML = probs.map((p, i) => `
+    <div class="prob-row">
+      <span style="font-weight:${i===predKl?800:500}; color:${i===predKl?'#fff':'var(--muted)'};">KL ${i}</span>
+      <div class="prob-track"><div class="prob-fill" style="width:${(p*100).toFixed(1)}%; background:${GRADE_COLORS[i]};"></div></div>
+      <span class="prob-val" style="color:${i===predKl?'#fff':'var(--muted)'};">${(p*100).toFixed(1)}%</span>
+    </div>
+  `).join('');
+}
+
+function renderGates(containerId, f2) {
+  const el = document.getElementById(containerId);
+  if (!f2 || !f2.gates) { el.innerHTML = ''; return; }
+  el.innerHTML = f2.gates.map(g => `
+    <div class="gate-pill ${g.ok ? 'ok' : 'fail'}" title="Allowed: ${g.rule}">
+      <span style="color:var(--muted);">${g.label}</span>
+      <span class="v">${g.value}</span>
+    </div>
+  `).join('');
+}
+
+function mountSwipe(boxId, leftUrl, rightUrl, leftLbl, rightLbl) {
+  const box = document.getElementById(boxId);
+  box.innerHTML = `
+    <div class="swipe-wrap">
+      <img class="swipe-base" src="${leftUrl}" alt="${leftLbl}" />
+      <img class="swipe-top" src="${rightUrl}" alt="${rightLbl}" style="clip-path: inset(0 0 0 50%);" />
+      <div class="swipe-line" style="left:50%;"></div>
+      <div class="swipe-knob" style="left:50%;">&harr;</div>
+      <div class="swipe-lbl l">${leftLbl}</div>
+      <div class="swipe-lbl r">${rightLbl}</div>
+    </div>
+  `;
+  const wrap = box.querySelector('.swipe-wrap');
+  const top = box.querySelector('.swipe-top');
+  const line = box.querySelector('.swipe-line');
+  const knob = box.querySelector('.swipe-knob');
+  const setPos = (clientX) => {
+    const rect = wrap.getBoundingClientRect();
+    const pct = Math.max(0, Math.min(100, ((clientX - rect.left) / rect.width) * 100));
+    top.style.clipPath = `inset(0 0 0 ${pct}%)`;
+    line.style.left = pct + '%';
+    knob.style.left = pct + '%';
+  };
+  let dragging = false;
+  wrap.addEventListener('pointerdown', (e) => { dragging = true; wrap.setPointerCapture(e.pointerId); setPos(e.clientX); });
+  wrap.addEventListener('pointermove', (e) => { if (dragging) setPos(e.clientX); });
+  wrap.addEventListener('pointerup', () => { dragging = false; });
+}
+
+function updateCgVisual() {
+  const d = state.lastSynth;
+  if (!d || !d.cyclegan.available) return;
+  const box = document.getElementById('cgImgBox');
+  if (state.cgMode === 'swipe') {
+    mountSwipe('cgImgBox', d.input.image, d.cyclegan.image, 'Real Input', 'CycleGAN KL 3');
+  } else {
+    const src = state.cgMode === 'diff' ? d.cyclegan.diff_heatmap
+              : state.cgMode === 'rec' ? d.cyclegan.rec_image
+              : d.cyclegan.image;
+    box.innerHTML = `<img id="imgCg" src="${src}" alt="CycleGAN" />`;
+  }
+}
+
+function updateDiffVisual() {
+  const d = state.lastSynth;
+  if (!d || !d.diffusion.available) return;
+  const box = document.getElementById('diffImgBox');
+  if (state.diffMode === 'swipe') {
+    mountSwipe('diffImgBox', d.diffusion.source_128, d.diffusion.image, 'Input (128px)', `Diffusion KL ${d.diffusion.settings.target_grade}`);
+  } else {
+    const src = state.diffMode === 'diff' ? d.diffusion.diff_heatmap : d.diffusion.image;
+    box.innerHTML = `<img id="imgDiff" src="${src}" alt="Diffusion" />`;
+  }
+}
+
+function renderPresetGrid(containerId, filterGrade, selectedId, onPick) {
+  const el = document.getElementById(containerId);
+  const items = filterGrade === 'all' ? state.presets : state.presets.filter(p => String(p.true_kl) === String(filterGrade));
+  el.innerHTML = items.map(p => `
+    <div class="preset-item ${p.id === selectedId ? 'selected' : ''}" data-id="${p.id}" title="${p.label} · ${p.joint} · True KL ${p.true_kl}">
+      <img src="${p.thumb}" alt="${p.label}" loading="lazy" />
+      <div class="preset-cap">KL${p.true_kl} &middot; ${p.joint.replace('DIP','D')}</div>
+    </div>
+  `).join('');
+  el.querySelectorAll('.preset-item').forEach(node => {
+    node.addEventListener('click', () => onPick(node.dataset.id));
+  });
+}
+
+function setupDropzone(dropId, inputId, onLoad) {
+  const dz = document.getElementById(dropId);
+  const inp = document.getElementById(inputId);
+  const handleFile = (file) => {
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = () => onLoad(reader.result, file.name);
+    reader.readAsDataURL(file);
+  };
+  inp.addEventListener('change', () => handleFile(inp.files[0]));
+  dz.addEventListener('dragover', (e) => { e.preventDefault(); dz.classList.add('drag'); });
+  dz.addEventListener('dragleave', () => dz.classList.remove('drag'));
+  dz.addEventListener('drop', (e) => { e.preventDefault(); dz.classList.remove('drag'); handleFile(e.dataTransfer.files[0]); });
+}
+
+function getSynthPayload() {
+  const p = {
+    target_grade: state.targetKl,
+    strength: parseFloat(document.getElementById('inStrength').value),
+    guidance: parseFloat(document.getElementById('inGuidance').value),
+    steps: parseInt(document.getElementById('inSteps').value, 10),
+    diff_gain: parseFloat(document.getElementById('inGain').value),
+    mask: document.getElementById('inMask').value,
+    seed: parseInt(document.getElementById('inSeed').value || '42', 10),
+  };
+  if (state.studioUploadB64) p.image_b64 = state.studioUploadB64;
+  else p.preset_id = state.studioPreset;
+  return p;
+}
+
+async function runSynth() {
+  const btn = document.getElementById('btnRunSynth');
+  btn.disabled = true;
+  btn.innerHTML = '<span class="spinner"></span> Running GPU Inference...';
+  try {
+    const res = await fetch(apiUrl('/api/synthesize'), {
+      method: 'POST', headers: apiHeaders(), body: JSON.stringify(getSynthPayload()),
+    });
+    const d = await res.json();
+    if (!res.ok) throw new Error(d.error || 'Inference failed');
+    state.lastSynth = d;
+
+    // Input card
+    document.getElementById('imgInput').src = d.input.image;
+    document.getElementById('inMeta').textContent = `${d.meta.label} · ${d.meta.joint} (orig ${d.input.orig_size.join('×')})`;
+    document.getElementById('inKlBadge').textContent = d.meta.true_kl !== null ? `True KL ${d.meta.true_kl}` : 'Custom';
+    document.getElementById('inLatency').textContent = `Exp.5: ${d.input.grading_ms} ms`;
+    const gi = d.input.grading;
+    document.getElementById('inPredBadge').textContent = `Pred KL ${gi.pred_kl} · P(OA)=${(gi.p_oa*100).toFixed(1)}%`;
+    renderProbs('inProbs', gi.probs, gi.pred_kl);
+
+    // CycleGAN card
+    if (d.cyclegan.available) {
+      document.getElementById('cgLatBadge').textContent = `${d.cyclegan.latency_ms} ms`;
+      updateCgVisual();
+      const gc = d.cyclegan.grading;
+      const dp = ((gc.p_oa - gi.p_oa) * 100);
+      const sign = dp >= 0 ? '+' : '';
+      const pb = document.getElementById('cgPredBadge');
+      pb.textContent = `KL ${gc.pred_kl} · P(OA)=${(gc.p_oa*100).toFixed(1)}% (${sign}${dp.toFixed(1)}%)`;
+      pb.className = 'badge ' + (gc.pred_kl >= 3 ? 'badge-ok' : 'badge-info');
+      renderProbs('cgProbs', gc.probs, gc.pred_kl);
+
+      const f2b = document.getElementById('cgF2Badge');
+      f2b.textContent = d.cyclegan.filter2.passed ? 'PASS (5/5 gates)' : `REJECT: ${d.cyclegan.filter2.reason}`;
+      f2b.className = 'badge ' + (d.cyclegan.filter2.passed ? 'badge-ok' : 'badge-bad');
+      renderGates('cgGates', d.cyclegan.filter2);
+    }
+
+    // Diffusion card
+    if (d.diffusion.available) {
+      const s = d.diffusion.settings;
+      document.getElementById('diffSub').textContent = `128×128 SDEdit · Target KL ${s.target_grade} · str=${s.strength} cfg=${s.guidance} · ${s.steps} steps`;
+      document.getElementById('diffLatBadge').textContent = `${d.diffusion.latency_ms} ms`;
+      updateDiffVisual();
+      const gd = d.diffusion.grading;
+      const dp = ((gd.p_oa - gi.p_oa) * 100);
+      const sign = dp >= 0 ? '+' : '';
+      const pb = document.getElementById('diffPredBadge');
+      pb.textContent = `KL ${gd.pred_kl} · P(OA)=${(gd.p_oa*100).toFixed(1)}% (${sign}${dp.toFixed(1)}%)`;
+      pb.className = 'badge ' + (gd.pred_kl === s.target_grade ? 'badge-ok' : 'badge-amber');
+      renderProbs('diffProbs', gd.probs, gd.pred_kl);
+
+      const f2d = document.getElementById('diffF2Badge');
+      f2d.textContent = `SSIM ${d.diffusion.filter2.metrics.struct_ssim.toFixed(3)} · dL1 ${d.diffusion.filter2.metrics.delta_l1.toFixed(3)}`;
+      f2d.className = 'badge badge-info';
+      renderGates('diffGates', d.diffusion.filter2);
+    } else {
+      document.getElementById('diffLatBadge').textContent = 'Not loaded';
+    }
+  } catch (e) {
+    toast(e.message, true);
+  } finally {
+    btn.disabled = false;
+    btn.textContent = 'Run Live Synthesis & Grading';
+  }
+}
+
+function renderTraj() {
+  const d = state.lastTraj;
+  if (!d) return;
+  const grid = document.getElementById('trajGrid');
+  const srcCard = `
+    <div class="traj-item" style="border-color:var(--cyan);">
+      <img src="${d.source_128}" alt="Source" />
+      <div class="tc">
+        <strong>Source (128px)</strong><br/>
+        <span style="color:var(--muted);">Pred KL ${d.source_grading.pred_kl} &middot; P(OA) ${(d.source_grading.p_oa*100).toFixed(1)}%</span>
+      </div>
+    </div>
+  `;
+  const stepCards = d.items.map(it => `
+    <div class="traj-item">
+      <img src="${state.trajMode === 'diff' ? it.diff_heatmap : it.image}" alt="KL ${it.target_grade}" />
+      <div class="tc">
+        <strong style="color:${GRADE_COLORS[it.target_grade]};">Target KL ${it.target_grade}</strong><br/>
+        <span>Pred KL <strong>${it.grading.pred_kl}</strong> &middot; P(OA) ${(it.grading.p_oa*100).toFixed(1)}%</span><br/>
+        <span style="color:var(--muted); font-size:10px;">SSIM=${it.ssim.toFixed(3)} &middot; dL1=${it.delta_l1.toFixed(3)}</span>
+      </div>
+    </div>
+  `).join('');
+  grid.innerHTML = srcCard + stepCards;
+}
+
+async function runTraj() {
+  const btn = document.getElementById('btnRunTraj');
+  btn.disabled = true;
+  btn.innerHTML = '<span class="spinner"></span> Generating KL 1&rarr;4 Batch...';
+  try {
+    const res = await fetch(apiUrl('/api/trajectory'), {
+      method: 'POST', headers: apiHeaders(), body: JSON.stringify(getSynthPayload()),
+    });
+    const d = await res.json();
+    if (!res.ok) throw new Error(d.error || 'Trajectory failed');
+    state.lastTraj = d;
+    document.getElementById('trajCard').style.display = 'block';
+    document.getElementById('trajLat').textContent = `${d.latency_ms} ms (4 grades batched)`;
+    renderTraj();
+  } catch (e) {
+    toast(e.message, true);
+  } finally {
+    btn.disabled = false;
+    btn.innerHTML = 'Generate KL 1 &rarr; 4 Diffusion Strip';
+  }
+}
+
+async function runGrade() {
+  const btn = document.getElementById('btnRunGrade');
+  btn.disabled = true;
+  btn.innerHTML = '<span class="spinner"></span> Grading + Grad-CAM...';
+  try {
+    const payload = { gradcam_class: document.getElementById('inCamClass').value };
+    if (state.gradeUploadB64) payload.image_b64 = state.gradeUploadB64;
+    else payload.preset_id = state.gradePreset;
+
+    const res = await fetch(apiUrl('/api/grade'), {
+      method: 'POST', headers: apiHeaders(), body: JSON.stringify(payload),
+    });
+    const d = await res.json();
+    if (!res.ok) throw new Error(d.error || 'Grading failed');
+
+    document.getElementById('gMeta').textContent = `${d.meta.label} · ${d.meta.joint}`;
+    document.getElementById('gTrueBadge').textContent = d.meta.true_kl !== null ? `True KL ${d.meta.true_kl}` : 'Custom';
+    document.getElementById('gLatBadge').textContent = `${d.latency_ms} ms`;
+    document.getElementById('gImgIn').src = d.input_image;
+    document.getElementById('gImgOverlay').src = d.gradcam.overlay || d.input_image;
+    document.getElementById('gImgHeat').src = d.gradcam.heatmap || d.input_image;
+    document.getElementById('gCamClsBadge').textContent = `Class KL ${d.gradcam.target_class}`;
+
+    const e5 = d.exp5;
+    const match5 = d.meta.true_kl !== null ? (e5.pred_kl === d.meta.true_kl ? ' ✓' : ' ✗') : '';
+    const b5 = document.getElementById('gE5Pred');
+    b5.textContent = `Pred KL ${e5.pred_kl}${match5} · P(OA)=${(e5.p_oa*100).toFixed(1)}%`;
+    b5.className = 'badge ' + (d.meta.true_kl === null || e5.pred_kl === d.meta.true_kl ? 'badge-ok' : 'badge-bad');
+    renderProbs('gE5Probs', e5.probs, e5.pred_kl);
+    document.getElementById('gE5Seeds').innerHTML =
+      '<strong>Member Votes:</strong> ' +
+      e5.per_seed.map(s => `<code>s${s.seed}</code> (w=${s.weight.toFixed(2)}): <strong>KL ${s.pred_kl}</strong> [P(OA) ${(s.p_oa*100).toFixed(0)}%]`).join(' &nbsp;|&nbsp; ') +
+      (e5.promoted_hierarchical ? ' &nbsp;<span class="badge badge-amber">Hierarchical OA promoted</span>' : '');
+
+    const e1 = d.exp1;
+    if (e1.available) {
+      const match1 = d.meta.true_kl !== null ? (e1.pred_kl === d.meta.true_kl ? ' ✓' : ' ✗') : '';
+      document.getElementById('gE1Pred').textContent = `Pred KL ${e1.pred_kl}${match1} · P(OA)=${(e1.p_oa*100).toFixed(1)}%`;
+      renderProbs('gE1Probs', e1.probs, e1.pred_kl);
+      document.getElementById('gE1Votes').innerHTML =
+        `<strong>7-Seed Votes (42&ndash;48):</strong> ` +
+        e1.seed_votes.map((v, i) => `<code>s${42+i}:KL${v}</code>`).join(' ');
+    } else {
+      document.getElementById('gE1Pred').textContent = 'Skipped (--no-exp1)';
+    }
+  } catch (e) {
+    toast(e.message, true);
+  } finally {
+    btn.disabled = false;
+    btn.textContent = 'Run Grading & Grad-CAM';
+  }
+}
+
+function renderBenchmark(bm) {
+  const cols = ['macro_f1', 'kl0', 'kl1', 'kl2', 'kl3', 'kl4'];
+  const mainRows = bm.table_iv.slice(0, 5);
+  const maxByCol = {};
+  cols.forEach(c => { maxByCol[c] = Math.max(...mainRows.map(r => r[c])); });
+
+  const tbl = document.getElementById('benchTable');
+  tbl.innerHTML = `
+    <thead>
+      <tr>
+        <th>Experiment</th><th>Track</th><th>Runs</th>
+        <th>Macro-F1</th><th>KL 0</th><th>KL 1</th><th>KL 2</th><th>KL 3</th><th>KL 4</th>
+      </tr>
+    </thead>
+    <tbody>
+      ${bm.table_iv.map((r, idx) => `
+        <tr class="${r.highlight ? 'hi' : ''}">
+          <td>${r.name}</td>
+          <td style="color:var(--muted);">${r.track}</td>
+          <td style="color:var(--muted);">${r.runs}</td>
+          ${cols.map(c => `<td class="${idx < 5 && r[c] === maxByCol[c] ? 'best' : ''}">${r[c].toFixed(3)}</td>`).join('')}
+        </tr>
+      `).join('')}
+    </tbody>
+  `;
+
+  // Filter 2 bars
+  const rb = (bm.filter2 && bm.filter2.reason_breakdown) || {};
+  const tot = (bm.filter2 && bm.filter2.total_candidates) || 2500;
+  const order = [
+    ['passed', 'Passed all 5 gates (top 200 kept)', '#10b981'],
+    ['off_joint_edit', 'Off-joint edit (JFR < 0.75)', '#f43f5e'],
+    ['texture_laplacian', 'Texture blur / ringing (Laplacian)', '#f97316'],
+    ['anatomy_ssim', 'SSIM out of bounds (<0.80 or >0.955)', '#f59e0b'],
+    ['delta_l1_bounds', 'Edit magnitude out of bounds (ΔL1)', '#a78bfa'],
+    ['bg_ghosting', 'Background ghosting (bg_diff > 1.50)', '#64748b'],
+  ];
+  document.getElementById('f2Bars').innerHTML = order.map(([k, lbl, col]) => {
+    const v = rb[k] || 0;
+    const pct = (100 * v / tot).toFixed(1);
+    return `
+      <div style="margin:9px 0;">
+        <div style="display:flex; justify-content:space-between; font-size:12px; margin-bottom:3px;">
+          <span>${lbl}</span><strong>${v.toLocaleString()} (${pct}%)</strong>
+        </div>
+        <div class="prob-track" style="height:11px;"><div class="prob-fill" style="width:${pct}%; background:${col};"></div></div>
+      </div>
+    `;
+  }).join('');
+  if (bm.filter2 && bm.filter2.accepted_count) {
+    document.getElementById('f2Meta').textContent =
+      `Selected: ${bm.filter2.accepted_count} images across ${bm.filter2.accepted_unique_patients} unique train patients (cap 2/patient) · Mean SSIM = ${bm.filter2.accepted_mean_ssim.toFixed(4)} · Mean JFR = ${bm.filter2.accepted_mean_joint_focus_ratio.toFixed(2)}.`;
+  }
+
+  // Exp 5 confusion matrix
+  const cm = bm.exp5_confusion_matrix;
+  if (cm) {
+    document.getElementById('cmContainer').innerHTML = `
+      <table class="cm-table">
+        <thead><tr><th>True \\ Pred</th><th>KL0</th><th>KL1</th><th>KL2</th><th>KL3</th><th>KL4</th></tr></thead>
+        <tbody>
+          ${cm.map((row, r) => {
+            const sum = row.reduce((a,b)=>a+b, 0) || 1;
+            return `<tr><th>KL${r}</th>${row.map(v => {
+              const p = v / sum;
+              const bg = `rgba(16, 185, 129, ${(0.06 + 0.72 * p).toFixed(2)})`;
+              return `<td style="background:${bg}; color:${p>0.45?'#fff':'var(--text)'};"><strong>${(p*100).toFixed(0)}%</strong><br/><span style="font-size:10px; opacity:0.85;">(${v})</span></td>`;
+            }).join('')}</tr>`;
+          }).join('')}
+        </tbody>
+      </table>
+    `;
+  }
+}
+
+async function init() {
+  // Tabs
+  document.querySelectorAll('.tab-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+      document.querySelectorAll('.tab-pane').forEach(p => p.classList.remove('active'));
+      btn.classList.add('active');
+      document.getElementById('tab-' + btn.dataset.tab).classList.add('active');
+      if (btn.dataset.tab === 'grade' && !document.getElementById('gImgIn').src) runGrade();
+    });
+  });
+
+  // Target KL buttons
+  document.querySelectorAll('#targetSeg .seg-btn').forEach(b => {
+    b.addEventListener('click', () => {
+      document.querySelectorAll('#targetSeg .seg-btn').forEach(x => x.classList.remove('active'));
+      b.classList.add('active');
+      state.targetKl = parseInt(b.dataset.kl, 10);
+    });
+  });
+
+  // Range value readouts
+  const bindRange = (id, outId, fmt) => {
+    const el = document.getElementById(id);
+    const out = document.getElementById(outId);
+    el.addEventListener('input', () => { out.innerHTML = fmt(el.value); });
+  };
+  bindRange('inStrength', 'valStrength', v => parseFloat(v).toFixed(2));
+  bindRange('inGuidance', 'valGuidance', v => parseFloat(v).toFixed(1));
+  bindRange('inSteps', 'valSteps', v => v);
+  bindRange('inGain', 'valGain', v => parseFloat(v).toFixed(1) + '&times;');
+
+  document.getElementById('btnResetParams').addEventListener('click', () => {
+    document.getElementById('inStrength').value = '0.30'; document.getElementById('valStrength').textContent = '0.30';
+    document.getElementById('inGuidance').value = '3.0'; document.getElementById('valGuidance').textContent = '3.0';
+    document.getElementById('inSteps').value = '40'; document.getElementById('valSteps').textContent = '40';
+    document.getElementById('inGain').value = '4'; document.getElementById('valGain').innerHTML = '4.0&times;';
+    document.getElementById('inMask').value = 'band_foreground';
+    document.getElementById('inSeed').value = '42';
+    state.targetKl = 3;
+    document.querySelectorAll('#targetSeg .seg-btn').forEach(x => x.classList.toggle('active', x.dataset.kl === '3'));
+    toast('Restored paper settings (KL 3, strength=0.30, guidance=3.0, 40 DDIM steps).');
+  });
+
+  // Mode toggles
+  document.querySelectorAll('[data-cgmode]').forEach(b => {
+    b.addEventListener('click', () => {
+      document.querySelectorAll('[data-cgmode]').forEach(x => x.classList.remove('active'));
+      b.classList.add('active');
+      state.cgMode = b.dataset.cgmode;
+      updateCgVisual();
+    });
+  });
+  document.querySelectorAll('[data-diffmode]').forEach(b => {
+    b.addEventListener('click', () => {
+      document.querySelectorAll('[data-diffmode]').forEach(x => x.classList.remove('active'));
+      b.classList.add('active');
+      state.diffMode = b.dataset.diffmode;
+      updateDiffVisual();
+    });
+  });
+  document.getElementById('btnTrajImg').addEventListener('click', () => {
+    state.trajMode = 'img';
+    document.getElementById('btnTrajImg').classList.add('active');
+    document.getElementById('btnTrajDiff').classList.remove('active');
+    renderTraj();
+  });
+  document.getElementById('btnTrajDiff').addEventListener('click', () => {
+    state.trajMode = 'diff';
+    document.getElementById('btnTrajDiff').classList.add('active');
+    document.getElementById('btnTrajImg').classList.remove('active');
+    renderTraj();
+  });
+
+  // Downloads
+  document.getElementById('btnDlCg').addEventListener('click', () => {
+    if (state.lastSynth && state.lastSynth.cyclegan.available)
+      downloadDataUrl(state.lastSynth.cyclegan.image, `cyclegan_ep75_kl3_${state.studioPreset}.png`);
+  });
+  document.getElementById('btnDlDiff').addEventListener('click', () => {
+    if (state.lastSynth && state.lastSynth.diffusion.available)
+      downloadDataUrl(state.lastSynth.diffusion.image, `diffusion_g128_kl${state.lastSynth.diffusion.settings.target_grade}_${state.studioPreset}.png`);
+  });
+
+  // Action buttons
+  document.getElementById('btnRunSynth').addEventListener('click', runSynth);
+  document.getElementById('btnRunTraj').addEventListener('click', runTraj);
+  document.getElementById('btnRunGrade').addEventListener('click', runGrade);
+
+  // Dropzones
+  setupDropzone('studioDrop', 'studioFile', (dataUrl, fname) => {
+    state.studioUploadB64 = dataUrl;
+    document.getElementById('selBadge').textContent = fname.slice(0, 18);
+    toast(`Loaded custom image: ${fname}`);
+    runSynth();
+  });
+  setupDropzone('gDrop', 'gFile', (dataUrl, fname) => {
+    state.gradeUploadB64 = dataUrl;
+    document.getElementById('gSelBadge').textContent = fname.slice(0, 18);
+    toast(`Loaded custom image: ${fname}`);
+    runGrade();
+  });
+
+  try {
+    const [stRes, prRes] = await Promise.all([
+      fetch(apiUrl('/api/status')), fetch(apiUrl('/api/presets'))
+    ]);
+    const st = await stRes.json();
+    const pr = await prRes.json();
+    state.presets = pr.presets || [];
+
+    // Status pills
+    const pills = [
+      `<div class="pill"><span class="dot ${st.device==='cuda'?'':'warn'}"></span><strong>${st.gpu_name}</strong>${st.vram_total_gb?` (${st.vram_allocated_mb} MB / ${st.vram_total_gb} GB)`:''}</div>`,
+      `<div class="pill"><span class="dot ${st.models.cyclegan?.loaded?'':'off'}"></span>CycleGAN Ep75</div>`,
+      `<div class="pill"><span class="dot ${st.models.diffusion?.loaded?'':'off'}"></span>Diffusion g128</div>`,
+      `<div class="pill"><span class="dot ${st.models.exp5?.loaded?'':'off'}"></span>Exp.5 Ensemble</div>`,
+      `<div class="pill">Job <strong>${st.job_id}</strong> &middot; ${st.hostname.split('.')[0]}</div>`,
+    ];
+    document.getElementById('hwPills').innerHTML = pills.join('');
+
+    // Preset grids
+    let sFilter = 'all', gFilter = 'all';
+    const pickStudio = (id) => {
+      state.studioPreset = id; state.studioUploadB64 = null;
+      const m = state.presets.find(x => x.id === id);
+      document.getElementById('selBadge').textContent = `${m.label} · KL${m.true_kl}`;
+      renderPresetGrid('studioPresets', sFilter, id, pickStudio);
+      runSynth();
+    };
+    const pickGrade = (id) => {
+      state.gradePreset = id; state.gradeUploadB64 = null;
+      const m = state.presets.find(x => x.id === id);
+      document.getElementById('gSelBadge').textContent = `${m.label} · KL${m.true_kl}`;
+      renderPresetGrid('gPresets', gFilter, id, pickGrade);
+      runGrade();
+    };
+
+    document.querySelectorAll('#studioGradeFilter .gf-btn').forEach(b => {
+      b.addEventListener('click', () => {
+        document.querySelectorAll('#studioGradeFilter .gf-btn').forEach(x => x.classList.remove('active'));
+        b.classList.add('active'); sFilter = b.dataset.g;
+        renderPresetGrid('studioPresets', sFilter, state.studioPreset, pickStudio);
+      });
+    });
+    document.querySelectorAll('#gGradeFilter .gf-btn').forEach(b => {
+      b.addEventListener('click', () => {
+        document.querySelectorAll('#gGradeFilter .gf-btn').forEach(x => x.classList.remove('active'));
+        b.classList.add('active'); gFilter = b.dataset.g;
+        renderPresetGrid('gPresets', gFilter, state.gradePreset, pickGrade);
+      });
+    });
+
+    if (state.presets.length > 0) {
+      state.studioPreset = state.presets[0].id;
+      const kl3 = state.presets.find(p => p.true_kl === 3) || state.presets[0];
+      state.gradePreset = kl3.id;
+      document.getElementById('gSelBadge').textContent = `${kl3.label} · KL${kl3.true_kl}`;
+      renderPresetGrid('studioPresets', 'all', state.studioPreset, pickStudio);
+      renderPresetGrid('gPresets', 'all', state.gradePreset, pickGrade);
+      runSynth();
+    }
+    renderBenchmark(st.benchmark);
+  } catch (e) {
+    toast('Failed to connect to demo server: ' + e.message, true);
+  }
+}
+
+init();
+</script>
+</body>
+</html>
